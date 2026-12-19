@@ -3547,6 +3547,15 @@ export default function App() {
     }
   }
 
+  function shuffleArr<T>(arr: T[]): T[] {
+    const a = [...arr]
+    for (let i = a.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [a[i], a[j]] = [a[j], a[i]]
+    }
+    return a
+  }
+
   const shuffledCurriculum = useMemo(() => {
     const result: typeof curriculum = {}
     for (const gradeKey in curriculum) {
@@ -3556,6 +3565,51 @@ export default function App() {
         lessons: curriculum[g].lessons.map((lesson, i) => ({
           ...lesson,
           problems: generateLesson(g, i, 8),
+        })),
+      }
+    }
+    return result
+  }, [])
+
+  const shuffledReadingCurriculum = useMemo(() => {
+    const result: typeof readingCurriculum = {}
+    for (const gradeKey in readingCurriculum) {
+      const g = Number(gradeKey)
+      result[g] = {
+        ...readingCurriculum[g],
+        lessons: readingCurriculum[g].lessons.map(lesson => ({
+          ...lesson,
+          problems: shuffleArr(lesson.problems).slice(0, 8),
+        })),
+      }
+    }
+    return result
+  }, [])
+
+  const shuffledWritingCurriculum = useMemo(() => {
+    const result: typeof writingCurriculum = {}
+    for (const gradeKey in writingCurriculum) {
+      const g = Number(gradeKey)
+      result[g] = {
+        ...writingCurriculum[g],
+        lessons: writingCurriculum[g].lessons.map(lesson => ({
+          ...lesson,
+          problems: shuffleArr(lesson.problems).slice(0, 8),
+        })),
+      }
+    }
+    return result
+  }, [])
+
+  const shuffledGeographyCurriculum = useMemo(() => {
+    const result: typeof geographyCurriculum = {}
+    for (const gradeKey in geographyCurriculum) {
+      const g = Number(gradeKey)
+      result[g] = {
+        ...geographyCurriculum[g],
+        lessons: geographyCurriculum[g].lessons.map(lesson => ({
+          ...lesson,
+          problems: shuffleArr(lesson.problems).slice(0, 8),
         })),
       }
     }
@@ -3574,7 +3628,7 @@ export default function App() {
     }))
   }, [])
 
-  const subjectCurriculum = subject === 'math' ? shuffledCurriculum : subject === 'reading' ? readingCurriculum : subject === 'writing' ? writingCurriculum : geographyCurriculum
+  const subjectCurriculum = subject === 'math' ? shuffledCurriculum : subject === 'reading' ? shuffledReadingCurriculum : subject === 'writing' ? shuffledWritingCurriculum : shuffledGeographyCurriculum
   const content = grade ? subjectCurriculum[grade] : null
   const pct = Math.min(100, points)
   const unlocked = points >= 100
